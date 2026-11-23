@@ -25,4 +25,4 @@
 
 - **载体形态**：本项目采用「条文式」（条文在本载体分册；分册按需创建，本载体不复制）。
 - **本项目约定**：单端项目（`scope` 取值 `app`）；规范确立后按其归属落 `common.md` 或端分册。
-- **读写与维护**：读面与读写判定、写入归属、语义修订与退休流程一律见 `skills/fxri-plan-to-task/references/conventions-spec.md`，本载体不另述。
+- **读写与维护**：读面与读写判定、写入归属、语义修订与退休流程一律见 `skills/fxri-plan-task/references/conventions-spec.md`，本载体不另述。
