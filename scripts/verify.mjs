@@ -14,6 +14,21 @@ const skipChangeset = flags.has("--skip-changeset")
 const skipDocs = flags.has("--skip-docs")
 const errors = []
 
+// 构建触发面：只改文档、测试与变更集时跳过 Electron 构建；有未跟踪文件或无 git 基准时保守构建
+const buildInputsTouched = (() => {
+  if (flags.has("--skip-build")) return false
+  const base = resolveBaseline()
+  if (!base) return true
+  const changed = `${git(["diff", "--name-only", base]) ?? ""}\n${git(["ls-files", "--others", "--exclude-standard"]) ?? ""}`
+    .split("\n")
+    .filter(Boolean)
+  return changed.some((file) => {
+    if (/(^|\/)__tests__\//.test(file)) return false
+    if (/^(docs|\.changeset|\.tasks)\//.test(file)) return false
+    return !file.endsWith(".md")
+  })
+})()
+
 // 步骤清单：顺序有依赖，任一步失败即中止
 // 三套 tsconfig 各自 --noEmit --composite false、无共享产物，可安全并发：拆成并行组省掉两段串行等待
 const typecheckSteps = [
@@ -27,10 +42,11 @@ const steps = [
   { label: "类型检查（node / main / web 并行）", parallel: typecheckSteps },
   { label: "单元测试（test）", args: ["run", "test"] },
   { label: "更新日志镜像（CHANGELOG → docs）", command: process.execPath, args: ["scripts/check-changelog-doc.mjs"] },
+  { label: "发版链路（package.json ↔ CHANGELOG）", command: process.execPath, args: ["scripts/check-release-sync.mjs"] },
   { label: "文档站主题一致（toolkit docs theme check）", run: checkDocsTheme },
   { label: "文档站导航规范（分类 / 命名 / 顶栏）", run: checkDocsNav },
   { label: "文档站标题与索引一致", run: checkDocsTitles },
-  { label: "构建（build）", args: ["run", "build"] },
+  { label: "构建（build）", args: ["run", "build"], skip: buildInputsTouched ? "" : "未触及构建输入" },
   // 文档站构建同时做站内死链检查；产物断言依赖其 dist，故紧随其后
   { label: "文档站构建（死链检查）", args: ["run", "docs:build"], skip: skipDocs ? "--skip-docs" : "" },
   { label: "文档站产物（404 排除站点地图与搜索索引）", run: checkDocsDist, skip: skipDocs ? "--skip-docs" : "" },

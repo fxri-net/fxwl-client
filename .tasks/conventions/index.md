@@ -20,6 +20,10 @@
 | C-2 | 路径书写与归档归一 | 写仓库引用时：用仓库根相对路径；任务进行中可留本机资源路径，归档时归一为 `<本机>/…`、`~/` 或 `%USERPROFILE%` | common | [common.md](./common.md) |
 | C-3 | 业务前缀统一为 fx | 写业务前缀时：令牌 `--fx-*`/`$fx-*`、类名 `.fx-*`、分区名 `fx-<用途>`；运行时选择器字符串与类名同源同步 | common | [common.md](./common.md) |
 | C-4 | 用例集中在 src/__tests__ | 放测试文件时：统一放 `src/__tests__/`、按被测模块命名，`vitest include` 只覆盖该目录，业务 tsconfig 排除之 | common | [common.md](./common.md) |
+| C-5 | 多系统基线 | 写平台相关代码时：平台差异只进适配层，业务逻辑不出现 `process.platform` 分支；三平台构建各有 CI job | common | [common.md](./common.md)、CI 矩阵 |
+| C-6 | 发版链路 | 发版时：变更说明 → 版本 → 更新日志 → 标签 → 发布；发布不可逆逐次授权，版本与 CHANGELOG 由 `check-release-sync` 守护 | common | [common.md](./common.md)、`scripts/check-release-sync.mjs` |
+| C-7 | 迁移备份 | 改动旧数据目录迁移时：先备份、失败回退、可按清单恢复；迁移用例在 `src/__tests__/config.test.ts` | common | [common.md](./common.md) |
+| C-8 | 构建触发面 | 改 `verify` 时：只改文档 / 测试 / 变更集则跳过构建；产物缺失或有未跟踪文件时强制构建 | common | [common.md](./common.md)、`scripts/verify.mjs` |
 
 ## 三、用法说明
 
