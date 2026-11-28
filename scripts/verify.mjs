@@ -29,6 +29,7 @@ const steps = [
   { label: "更新日志镜像（CHANGELOG → docs）", command: process.execPath, args: ["scripts/check-changelog-doc.mjs"] },
   { label: "文档站主题一致（toolkit docs theme check）", run: checkDocsTheme },
   { label: "文档站导航规范（分类 / 命名 / 顶栏）", run: checkDocsNav },
+  { label: "文档站标题与索引一致", run: checkDocsTitles },
   { label: "构建（build）", args: ["run", "build"] },
   // 文档站构建同时做站内死链检查；产物断言依赖其 dist，故紧随其后
   { label: "文档站构建（死链检查）", args: ["run", "docs:build"], skip: skipDocs ? "--skip-docs" : "" },
@@ -172,6 +173,19 @@ function checkDocsNav() {
     return 0
   }
   return spawnSync("toolkit", ["docs", "nav", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
+}
+
+/**
+ * 文档站标题与索引：全局 toolkit 可用时执行 docs titles check，未安装时打印跳过。
+ * @return {number} 退出码
+ */
+function checkDocsTitles() {
+  const probe = spawnSync("toolkit", ["docs", "titles", "--help"], { encoding: "utf8", shell: isWindows })
+  if (probe.status !== 0) {
+    console.log("跳过文档站标题检查（未检测到 toolkit docs titles）")
+    return 0
+  }
+  return spawnSync("toolkit", ["docs", "titles", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
 }
 
 /**
