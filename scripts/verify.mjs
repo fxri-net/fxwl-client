@@ -49,7 +49,7 @@ const steps = [
   { label: "构建（build）", args: ["run", "build"], skip: buildInputsTouched ? "" : "未触及构建输入" },
   // 文档站构建同时做站内死链检查；产物断言依赖其 dist，故紧随其后
   { label: "文档站构建（死链检查）", args: ["run", "docs:build"], skip: skipDocs ? "--skip-docs" : "" },
-  { label: "文档站产物（404 排除站点地图与搜索索引）", run: checkDocsDist, skip: skipDocs ? "--skip-docs" : "" },
+  { label: "文档站全量校验（主题 / 导航 / 产物 / 标题）", run: checkDocsDist, skip: skipDocs ? "--skip-docs" : "" },
 ]
 
 // git 只读调用：成功返回输出（可能为空串），失败返回 null
@@ -205,16 +205,16 @@ function checkDocsTitles() {
 }
 
 /**
- * 文档站产物：全局 toolkit 可用时执行 docs dist check，未安装时打印跳过。
+ * 文档站全量校验：全局 toolkit 可用时执行 docs check（主题 / 导航 / 产物 / 标题），未安装时打印跳过。
  * @return {number} 退出码
  */
 function checkDocsDist() {
-  const probe = spawnSync("toolkit", ["docs", "dist", "--help"], { encoding: "utf8", shell: isWindows })
+  const probe = spawnSync("toolkit", ["docs", "check", "--help"], { encoding: "utf8", shell: isWindows })
   if (probe.status !== 0) {
-    console.log("跳过文档站产物检查（未检测到 toolkit docs dist）")
+    console.log("跳过文档站产物检查（未检测到 toolkit docs check）")
     return 0
   }
-  return spawnSync("toolkit", ["docs", "dist", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
+  return spawnSync("toolkit", ["docs", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
 }
 
 const failedSteps = []

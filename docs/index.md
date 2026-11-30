@@ -22,21 +22,33 @@ features:
   - icon: 🔌
     title: 一个地址即接入
     details: 填好网页的 HTTP 地址就能当桌面应用运行，无需改动网页端代码，也无需为桌面端单独开发。
+    link: ./getting-started
+    linkText: 查看快速开始
   - icon: 🖥️
     title: 展示态开箱即用
     details: 开机自启、全屏、无边框、置顶、强制置顶全部是配置项，展厅大屏装完配上即可长期无人值守。
+    link: ./config
+    linkText: 查看配置说明
   - icon: 🧭
     title: 悬浮导航胶囊
     details: 导航贴四角任意停靠，平时完全隐藏，鼠标移入贴边热区或键盘聚焦才显现，展示内容之外不留常驻元素。
+    link: ./manual
+    linkText: 查看使用手册
   - icon: 🛡️
     title: 内嵌页安全边界
     details: 按配置主机名放行、独立会话分区、权限与下载默认拒绝、站外链接交给系统浏览器，内嵌页拿不到桌面能力。
+    link: ./development
+    linkText: 查看开发指南
   - icon: 🗂️
     title: 配置自动迁移
     details: 升级后旧配置与站点目录自动迁入用户数据目录，迁移失败自动回退旧目录，不会把应用卡在启动阶段。
+    link: ./faq
+    linkText: 查看常见问题
   - icon: 📦
     title: 三平台统一出包
     details: Windows 安装包、macOS 磁盘映像、Linux 多格式产物由同一套命令产出，验收命令本地与流水线共用。
+    link: ./build
+    linkText: 查看构建与打包
 ---
 
 ## 30 秒上手

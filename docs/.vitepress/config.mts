@@ -1,5 +1,7 @@
 import { defineConfig } from "vitepress"
 import siteNav from "../site-nav.json"
+import { fxriMarkdownTables } from "./theme/markdown-tables"
+import { widthInitHeadEntry } from "./theme/width-init"
 
 /** 站点名称，同时用于导航栏品牌与浏览器标题后缀 */
 const SITE_NAME = "方弦物联：桌面终端"
@@ -31,7 +33,11 @@ export default defineConfig({
   base,
   // 顶级开关：按 git 提交时间生成「最后更新于」，检出需完整历史
   lastUpdated: true,
+  // 表格按内容自适应列宽，窄屏切换为卡片式，避免首屏二次重排
+  markdown: { config: (md) => md.use(fxriMarkdownTables) },
   head: [
+    // 首屏读取宽度偏好，避免窄屏默认宽度闪动
+    widthInitHeadEntry(),
     ["link", { rel: "icon", href: `${base}logo.png` }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: SITE_NAME }],
