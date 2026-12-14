@@ -1,4 +1,4 @@
-// 聚合门禁：lint → typecheck → test → build → 文档站构建与 404 产物断言 → 文档链接与变更集一致性
+// 聚合门禁：lint → typecheck → test → build → 文档站构建与全量校验 → 文档链接与变更集一致性
 // 本地与 CI 共用本脚本，不在 CI 配置里另写步骤枚举
 import { execFileSync, spawn, spawnSync } from "node:child_process"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
@@ -7,6 +7,12 @@ import { fileURLToPath } from "node:url"
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const isWindows = process.platform === "win32"
+// 参数（可组合，语义如下）：
+//   --skip-links     跳过文档链接可达性检查
+//   --skip-changeset 跳过变更集一致性检查
+//   --skip-build     跳过 Electron 构建
+//   --skip-docs      跳过全部文档站步骤（构建 + toolkit docs check，供 CI 拆出 docs:build）
+//   --full           全量层：忽略改动面裁剪，强制执行构建
 const flags = new Set(process.argv.slice(2))
 const skipLinks = flags.has("--skip-links")
 const skipChangeset = flags.has("--skip-changeset")
@@ -14,9 +20,10 @@ const skipChangeset = flags.has("--skip-changeset")
 const skipDocs = flags.has("--skip-docs")
 const errors = []
 
-// 构建触发面：只改文档、测试与变更集时跳过 Electron 构建；有未跟踪文件或无 git 基准时保守构建
+// 构建触发面：只改文档、测试与变更集时跳过 Electron 构建；有未跟踪文件或无 git 基准时保守构建；--full 忽略裁剪强制构建
 const buildInputsTouched = (() => {
   if (flags.has("--skip-build")) return false
+  if (flags.has("--full")) return true
   const base = resolveBaseline()
   if (!base) return true
   const changed = `${git(["diff", "--name-only", base]) ?? ""}\n${git(["ls-files", "--others", "--exclude-standard"]) ?? ""}`
@@ -43,13 +50,11 @@ const steps = [
   { label: "单元测试（test）", args: ["run", "test"] },
   { label: "更新日志镜像（CHANGELOG → docs）", command: process.execPath, args: ["scripts/check-changelog-doc.mjs"] },
   { label: "发版链路（package.json ↔ CHANGELOG）", command: process.execPath, args: ["scripts/check-release-sync.mjs"] },
-  { label: "文档站主题一致（toolkit docs theme check）", run: checkDocsTheme },
-  { label: "文档站导航规范（分类 / 命名 / 顶栏）", run: checkDocsNav },
-  { label: "文档站标题与索引一致", run: checkDocsTitles },
   { label: "构建（build）", args: ["run", "build"], skip: buildInputsTouched ? "" : "未触及构建输入" },
   // 文档站构建同时做站内死链检查；产物断言依赖其 dist，故紧随其后
   { label: "文档站构建（死链检查）", args: ["run", "docs:build"], skip: skipDocs ? "--skip-docs" : "" },
-  { label: "文档站全量校验（主题 / 导航 / 产物 / 标题）", run: checkDocsDist, skip: skipDocs ? "--skip-docs" : "" },
+  // 文档站步骤只留一个入口：toolkit docs check 一次覆盖主题 / 导航 / 产物 / 标题四项
+  { label: "文档站校验（toolkit docs check：主题 / 导航 / 产物 / 标题）", run: checkDocsDist, skip: skipDocs ? "--skip-docs" : "" },
 ]
 
 // git 只读调用：成功返回输出（可能为空串），失败返回 null
@@ -119,7 +124,7 @@ function checkDocLinks() {
   }
 }
 
-// 变更集一致性：触及 src/ 或手写 docs 的改动须新增变更集；docs/changelog.md 为生成物，不触发
+// 变更集一致性：触及 src/ 或手写 docs 的改动须新增变更集；docs/changelog.md 与其分页归档 docs/changelog/ 为生成物，不触发
 function checkChangeset() {
   const baseline = resolveBaseline()
   if (!baseline) {
@@ -130,7 +135,9 @@ function checkChangeset() {
     .split("\n")
     .filter(Boolean)
     .map((file) => file.split(sep).join("/"))
-  const triggers = changed.some((file) => (file.startsWith("src/") || file.startsWith("docs/")) && file !== "docs/changelog.md")
+  const triggers = changed.some(
+    (file) => (file.startsWith("src/") || file.startsWith("docs/")) && file !== "docs/changelog.md" && !file.startsWith("docs/changelog/"),
+  )
   if (!triggers) return
   const baselineFiles = new Set(
     (git(["ls-tree", "--name-only", baseline, ".changeset/"]) ?? "")
@@ -166,55 +173,12 @@ function runCaptured(step) {
 }
 
 /**
- * 文档站主题一致性：全局 toolkit 可用时执行 docs theme check，未安装时打印跳过（远程 CI 不依赖该工具）。
- * @return {number} 退出码
- */
-function checkDocsTheme() {
-  const probe = spawnSync("toolkit", ["docs", "theme", "--help"], { encoding: "utf8", shell: isWindows })
-  if (probe.status !== 0) {
-    console.log("跳过文档站主题检查（未检测到 toolkit docs theme）")
-    return 0
-  }
-  return spawnSync("toolkit", ["docs", "theme", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
-}
-
-/**
- * 文档站导航规范：全局 toolkit 可用时执行 docs nav check，未安装时打印跳过。
- * @return {number} 退出码
- */
-function checkDocsNav() {
-  const probe = spawnSync("toolkit", ["docs", "nav", "--help"], { encoding: "utf8", shell: isWindows })
-  if (probe.status !== 0) {
-    console.log("跳过文档站导航检查（未检测到 toolkit docs nav）")
-    return 0
-  }
-  return spawnSync("toolkit", ["docs", "nav", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
-}
-
-/**
- * 文档站标题与索引：全局 toolkit 可用时执行 docs titles check，未安装时打印跳过。
- * @return {number} 退出码
- */
-function checkDocsTitles() {
-  const probe = spawnSync("toolkit", ["docs", "titles", "--help"], { encoding: "utf8", shell: isWindows })
-  if (probe.status !== 0) {
-    console.log("跳过文档站标题检查（未检测到 toolkit docs titles）")
-    return 0
-  }
-  return spawnSync("toolkit", ["docs", "titles", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
-}
-
-/**
- * 文档站全量校验：全局 toolkit 可用时执行 docs check（主题 / 导航 / 产物 / 标题），未安装时打印跳过。
+ * 文档站全量校验：经本仓既有包装 scripts/toolkit.mjs 调用 docs check（主题 / 导航 / 产物 / 标题），
+ * 未装全局 toolkit 时由包装按既有语义跳过并告警（远程 CI 不依赖该工具）。
  * @return {number} 退出码
  */
 function checkDocsDist() {
-  const probe = spawnSync("toolkit", ["docs", "check", "--help"], { encoding: "utf8", shell: isWindows })
-  if (probe.status !== 0) {
-    console.log("跳过文档站产物检查（未检测到 toolkit docs check）")
-    return 0
-  }
-  return spawnSync("toolkit", ["docs", "check"], { cwd: root, stdio: "inherit", shell: isWindows }).status ?? 1
+  return spawnSync(process.execPath, ["scripts/toolkit.mjs", "docs", "check"], { cwd: root, stdio: "inherit" }).status ?? 1
 }
 
 const failedSteps = []
