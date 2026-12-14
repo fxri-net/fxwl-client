@@ -1,17 +1,12 @@
 {
   "nav": [
     { "text": "快速开始", "link": "/getting-started" },
+    { "text": "使用手册", "link": "/manual" },
+    { "text": "配置说明", "link": "/config" },
     {
-      "text": "指南",
+      "text": "开发",
       "items": [
-        { "text": "使用手册", "link": "/manual" },
-        { "text": "开发指南", "link": "/development" }
-      ]
-    },
-    {
-      "text": "参考",
-      "items": [
-        { "text": "配置说明", "link": "/config" },
+        { "text": "开发指南", "link": "/development" },
         { "text": "构建与打包", "link": "/build" }
       ]
     },
@@ -34,14 +29,19 @@
     {
       "text": "指南",
       "items": [
-        { "text": "使用手册", "link": "/manual" },
-        { "text": "开发指南", "link": "/development" }
+        { "text": "使用手册", "link": "/manual" }
       ]
     },
     {
       "text": "参考",
       "items": [
-        { "text": "配置说明", "link": "/config" },
+        { "text": "配置说明", "link": "/config" }
+      ]
+    },
+    {
+      "text": "开发",
+      "items": [
+        { "text": "开发指南", "link": "/development" },
         { "text": "构建与打包", "link": "/build" }
       ]
     },

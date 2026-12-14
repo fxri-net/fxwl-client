@@ -53,8 +53,11 @@ features:
 
 ## 30 秒上手
 
-直接安装使用：到 [Releases](https://github.com/fxri-net/fxwl-client/releases) 下载对应平台安装包，装完打开应用，
-在「配置项 → 客户端」填入网页地址即可。完整安装、首次启动与旧版迁移见[快速开始](./getting-started)。
+### 给使用者：下载安装包
+
+到 [Releases](https://github.com/fxri-net/fxwl-client/releases) 下载对应平台安装包，装完打开应用，在「配置项 → 客户端」填入网页地址即可。完整安装、首次启动与旧版迁移见[快速开始](./getting-started)。
+
+### 给开发者：源码跑开发模式
 
 想先跑开发模式看效果：
 
