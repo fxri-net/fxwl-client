@@ -3,6 +3,9 @@ layout: home
 # 首页无正文 H1，显式给 title 避免浏览器标签出现重复站点名
 title: 网页即桌面应用
 
+heroAside:
+  component: FxHeroCard
+
 hero:
   name: 方弦物联：桌面终端
   text: 网页即桌面应用
