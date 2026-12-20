@@ -25,6 +25,8 @@
 | C-7 | 迁移备份 | 改动旧数据目录迁移时：先备份、失败回退、可按清单恢复；迁移用例在 `src/__tests__/config.test.ts` | common | [common.md](./common.md) |
 | C-8 | 构建触发面 | 改 `verify` 时：只改文档 / 测试 / 变更集则跳过构建；产物缺失或有未跟踪文件时强制构建 | common | [common.md](./common.md)、`scripts/verify.mjs` |
 | C-9 | 发版入口与派生 | 发版时：入口、派生同步与门禁以 AGENTS.md「本仓发版入口与派生」节为单一真源，技能与工具按此读取，不另写命令 | common | [AGENTS.md](../../AGENTS.md) |
+| C-10 | 首屏不闪烁 | 写渲染进程首屏时：能预先算出的结构与状态在首次绘制前就位，客户端只兜底动态内容；细则见概念「首屏不闪烁」 | common | [common.md](./common.md) |
+| C-11 | 发布面边界 | 写变更集与发布说明时：用户可见变化进用户分组，本仓开发侧变化进主日志维护者分组，不混入用户条目；细则见概念「发布面边界」 | common | [common.md](./common.md) |
 
 ## 三、用法说明
 
